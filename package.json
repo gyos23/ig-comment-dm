@@ -1,0 +1,7 @@
+{
+  "name": "ig-comment-dm",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node test/local.mjs" }
+}
