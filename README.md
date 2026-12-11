@@ -53,17 +53,20 @@ Plan on about an hour for steps 1 to 6. App Review (step 7) then takes Meta a fe
 1. Go to [developers.facebook.com/apps](https://developers.facebook.com/apps) → **Create app**.
 2. Use case: **Manage messaging & content on Instagram**. App type, if asked: **Business**.
 3. Name it something plain, like `Dorian IG Replies`. Connect your business portfolio if asked.
-4. In the app, open **Use cases → Instagram → Customize → API setup with Instagram login**.
-5. Under **Permissions**, make sure these are added:
+4. In the app, open **Use cases → Instagram → Customize → Permissions and features**.
+5. Make sure these are added (status "Ready for testing"):
    - `instagram_business_basic` (needed by the other two)
    - `instagram_business_manage_comments`
    - `instagram_business_manage_messages`
-6. Copy the **Instagram app secret** from the top of that page. (This is not the same as the app secret on App settings → Basic.)
+6. Copy the **App secret** from **App settings → Basic**.
+7. **App roles → Roles → Add → Instagram Tester** → `dorian.liriano`. Accept at instagram.com/accounts/manage_access → **Tester invites**.
 
 ## 3. Get the access token
 
-1. Same page, **Generate access tokens → Add account** → log in as @dorian.liriano → allow everything.
-2. Click **Generate token** next to the account and copy it. This is a long-lived token (60 days).
+Meta now only offers **API setup with Unified login** for new apps (Customize → API setup with Unified login).
+
+1. Under **1. Configure your app**, click **Create new configuration** → **Create from template** (system-user token, never expires).
+2. Under **2. Generate access tokens**, **Add account** → @dorian.liriano if not listed, then **Generate token** and copy it. The bot sends it to graph.facebook.com (tokens starting with `IG` go to graph.instagram.com).
 3. Turn on the **Webhook subscription** toggle for the account on that same row, if shown. (If there's no toggle, do the curl in step 5.)
 
 ## 4. Deploy to Vercel
@@ -73,7 +76,7 @@ Plan on about an hour for steps 1 to 6. App Review (step 7) then takes Meta a fe
 
    | Name | Value |
    |---|---|
-   | `IG_APP_SECRET` | Instagram app secret from step 2.6 |
+   | `IG_APP_SECRET` | App secret from step 2.6 |
    | `IG_ACCESS_TOKEN` | Token from step 3.2 |
    | `IG_VERIFY_TOKEN` | Any random string you make up, e.g. from a password generator |
    | `PUBLIC_REPLY` | `on` or `off` (optional, default on) |
@@ -83,7 +86,7 @@ Plan on about an hour for steps 1 to 6. App Review (step 7) then takes Meta a fe
 
 ## 5. Connect the webhook
 
-1. Back in **API setup with Instagram login → Configure webhooks**:
+1. Back in **API setup with Unified login → 3. Configure webhooks**:
    - Callback URL: `https://<your-project>.vercel.app/api/webhook`
    - Verify token: the same `IG_VERIFY_TOKEN`
    - Click **Verify and save**. A green check means the GET handshake worked.
@@ -91,7 +94,7 @@ Plan on about an hour for steps 1 to 6. App Review (step 7) then takes Meta a fe
 3. If you didn't get a toggle in step 3.3, subscribe the account by running this once (paste your token):
 
 ```bash
-curl -X POST "https://graph.instagram.com/v24.0/me/subscribed_apps?subscribed_fields=comments" -H "Authorization: Bearer YOUR_TOKEN"
+curl -X POST "https://graph.facebook.com/v24.0/17841428175290519/subscribed_apps?subscribed_fields=comments" -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
    It should return `{"success":true}`.
@@ -146,13 +149,7 @@ Note: App Review wants a successful test call for each permission in the last 30
 
 # Maintenance
 
-**Token expires every 60 days.** Set a reminder for day 50, then refresh it:
-
-```bash
-curl "https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=YOUR_TOKEN"
-```
-
-Paste the new `access_token` into Vercel's `IG_ACCESS_TOKEN` and redeploy. (Or generate a fresh one in the dashboard, step 3.)
+**Token:** the Unified-login system-user token doesn't expire. If it's ever revoked, generate a new one (step 3), paste it into Vercel's `IG_ACCESS_TOKEN` and redeploy.
 
 **Logs:** Vercel → Project → Logs. Vercel only keeps runtime logs for a short time (about 1 hour on Hobby, longer on Pro). The lead itself lands in Kit, so that's your real record. If you later want a permanent log, add a Log Drain or send each trigger to a Google Sheet.
 
@@ -161,10 +158,10 @@ Paste the new `access_token` into Vercel's `IG_ACCESS_TOKEN` and redeploy. (Or g
 | Symptom | Fix |
 |---|---|
 | "Verify and save" fails | `IG_VERIFY_TOKEN` in Vercel doesn't match, or you didn't redeploy after adding it. |
-| Logs show `bad_signature` | Wrong secret. Use the **Instagram app secret** from API setup with Instagram login. If that still fails, try the main App secret (App settings → Basic). |
+| Logs show `bad_signature` | Wrong secret. Use the App secret from App settings → Basic. |
 | No log at all when someone comments | In Dev mode the commenter isn't a tester; or `comments` isn't subscribed (step 5); or the app isn't Live yet. |
 | `dm: fail`, error mentions permissions | "Allow access to messages" is off (step 1.2), or Advanced Access isn't approved yet. |
-| `dm: fail`, token expired | Refresh the token (Maintenance). |
+| `dm: fail`, token invalid | Generate a new token (Maintenance). |
 | Old comments don't trigger | Private replies only work within 7 days of the comment. |
 
 ## Test locally

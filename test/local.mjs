@@ -37,7 +37,7 @@ assert.equal(calls.length, 0);
 
 // Keyword comment -> DM + public reply
 assert.equal((await post(comment('c1', 'plan pls'))).status, 200);
-assert.equal(calls[0].url, 'https://graph.instagram.com/v24.0/me/messages');
+assert.equal(calls[0].url, `https://graph.facebook.com/v24.0/${ME}/messages`);
 assert.deepEqual(calls[0].body.recipient, { comment_id: 'c1' });
 assert.match(calls[1].url, /\/c1\/replies$/);
 
@@ -49,5 +49,10 @@ assert.equal(calls.length, 2);
 await post(comment('c2', 'PLAN', ME));
 await post(comment('c3', 'love this'));
 assert.equal(calls.length, 2);
+
+// Instagram-login token -> graph.instagram.com
+process.env.IG_ACCESS_TOKEN = 'IGAAtest';
+await post(comment('c4', 'PLAN'));
+assert.equal(calls[2].url, `https://graph.instagram.com/v24.0/${ME}/messages`);
 
 console.log('All tests passed');

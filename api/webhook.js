@@ -4,7 +4,6 @@
 import crypto from 'node:crypto';
 import { KEYWORDS } from '../config/keywords.js';
 
-const GRAPH = `https://graph.instagram.com/${process.env.GRAPH_VERSION || 'v24.0'}`;
 const handled = new Set(); // skips Meta's retries while the function is warm
 
 export async function GET(request) {
@@ -62,7 +61,7 @@ async function handleComment(myAccountId, c) {
   };
 
   try {
-    await graph('/me/messages', { recipient: { comment_id: c.id }, message: { text: match.dm } });
+    await graph(`/${myAccountId}/messages`, { recipient: { comment_id: c.id }, message: { text: match.dm } });
     log.dm = 'success';
   } catch (err) {
     log.dm = 'fail';
@@ -84,9 +83,12 @@ async function handleComment(myAccountId, c) {
 }
 
 async function graph(path, payload) {
-  const res = await fetch(GRAPH + path, {
+  const token = process.env.IG_ACCESS_TOKEN;
+  // Instagram-login tokens start with "IG"; Unified-login system-user tokens go through graph.facebook.com
+  const host = token.startsWith('IG') ? 'graph.instagram.com' : 'graph.facebook.com';
+  const res = await fetch(`https://${host}/${process.env.GRAPH_VERSION || 'v24.0'}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.IG_ACCESS_TOKEN}` },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify(payload),
   });
   const data = await res.json().catch(() => ({}));
