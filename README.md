@@ -46,7 +46,7 @@ Plan on about an hour for steps 1 to 6. App Review (step 7) then takes Meta a fe
 ## 1. Check the Instagram account
 
 1. @dorian.liriano is a **Professional** account (Business or Creator). ✅ already.
-2. In the Instagram app: **Settings → Messages and story replies → Message controls → Connected tools → Allow access to messages: ON.** Without this, DMs fail.
+2. In the Instagram app: **☰ → Settings and activity → Account type and tools → Messaging tools → Message controls → Connected tools → Allow access to messages: ON.** Without this, DMs fail.
 
 ## 2. Create the Meta app
 
