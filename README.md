@@ -9,6 +9,8 @@ IG post ─► comment "PLAN" ─► Meta webhook ─► /api/webhook (Vercel) �
 
 Official Instagram API only (webhooks + Private Replies). No scraping, no database, no dependencies.
 
+**Live:** https://ig-comment-dm-rho.vercel.app (webhook: `/api/webhook`, privacy: `/privacy.html`). Auto-deploys on every push to `main`.
+
 ## Files
 
 | File | What it does |
