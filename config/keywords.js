@@ -3,7 +3,7 @@
 export const KEYWORDS = [
   {
     keyword: 'PLAN',
-    dm: "Here's your 13-Week Goal Map 👇\nhttps://YOUR-KIT-LINK",
+    dm: "Here's your 13-Week Goal Map 👇\nhttps://www.dorianliriano.com/goal-map?utm_source=instagram&utm_medium=social&utm_campaign=ig_comment_dm&utm_content=plan",
     // Optional public reply on the comment. One is picked at random so replies don't look copy-pasted.
     // Delete this line (or set PUBLIC_REPLY=off in Vercel) to turn it off.
     publicReply: ['Sent you a DM 📩', 'Check your DMs!', 'Just sent it, check your inbox 👀'],
