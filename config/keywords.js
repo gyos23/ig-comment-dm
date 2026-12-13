@@ -1,5 +1,5 @@
 // Add a keyword = add an object. Matching is case-insensitive and whole-word
-// ("plan", "PLAN!", "Plan please" all match; "planner" does not).
+// ("plan", "PLAN!", "Plan please" all match; "planning" does not).
 export const KEYWORDS = [
   {
     keyword: 'PLAN',
