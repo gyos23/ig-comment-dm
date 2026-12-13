@@ -1,9 +1,9 @@
 # IG Comment → DM bot
 
-Someone comments **PLAN** on a @dorian.liriano post or reel → they get a private DM with the 13-Week Goal Map link → Kit takes it from there.
+Someone comments **GOAL** on a @dorian.liriano post or reel → they get a private DM with the 13-Week Goal Map link → Kit takes it from there.
 
 ```
-IG post ─► comment "PLAN" ─► Meta webhook ─► /api/webhook (Vercel) ─► Private Reply DM (Kit link)
+IG post ─► comment "GOAL" ─► Meta webhook ─► /api/webhook (Vercel) ─► Private Reply DM (Kit link)
                                                                   └─► public reply "Sent you a DM" (optional)
 ```
 
@@ -23,7 +23,7 @@ Official Instagram API only (webhooks + Private Replies). No scraping, no databa
 
 ## Behaviour
 
-- Case-insensitive, whole-word match: `plan`, `PLAN!`, `the plan pls` match. `planner` does not.
+- Case-insensitive, whole-word match: `goal`, `GOAL!`, `the goal pls` match. `goals` does not.
 - One DM per comment (Instagram itself also only allows one private reply per comment, within 7 days of it).
 - Your own comments are ignored, so the bot never replies to itself.
 - Every trigger is logged as one JSON line: commenter, keyword, time, `dm: success|fail`, error if any.
@@ -105,7 +105,7 @@ While the app is in Development mode, **only people with a role on the app** tri
 
 1. **App roles → Roles → Add People → Instagram Tester** → add a second Instagram account you own (or a friend's).
 2. That account accepts: Instagram app → **Settings → Website permissions → Apps and websites → Tester invites**.
-3. From that account, comment `PLAN` on one of your posts.
+3. From that account, comment `GOAL` on one of your posts.
 4. Expect: a DM with the link, and the public reply under the comment.
 5. Check **Vercel → Project → Logs**, filter by `trigger`. You should see `"dm":"success"`.
 
@@ -124,7 +124,7 @@ Note: App Review wants a successful test call for each permission in the last 30
    - `instagram_business_manage_messages`
 4. For each permission, write what it does. Plain and specific works best, e.g.:
 
-   > **manage_comments:** Our app receives comment webhooks on posts owned by @dorian.liriano. When a comment contains a keyword the account owner set (for example "PLAN"), the app posts a short public reply ("Sent you a DM") on that comment. We only read comments on our own posts.
+   > **manage_comments:** Our app receives comment webhooks on posts owned by @dorian.liriano. When a comment contains a keyword the account owner set (for example "GOAL"), the app posts a short public reply ("Sent you a DM") on that comment. We only read comments on our own posts.
    >
    > **manage_messages:** When a commenter types the keyword, the app sends that person one Private Reply with the free resource they asked for. One message per comment, only in response to their comment. We never send unsolicited messages.
    >
@@ -132,7 +132,7 @@ Note: App Review wants a successful test call for each permission in the last 30
 
 5. **Screencast** (one video can cover all three, 1 to 2 minutes, screen recording with captions or voiceover):
    1. Show the app dashboard with the webhook set to the Vercel URL and `comments` subscribed.
-   2. On a phone, the tester account opens a @dorian.liriano post and comments `PLAN`.
+   2. On a phone, the tester account opens a @dorian.liriano post and comments `GOAL`.
    3. Show the DM arriving in the tester's inbox with the link.
    4. Show the public reply under the comment.
    5. Show the Vercel log line with `dm: success`.
@@ -142,7 +142,7 @@ Note: App Review wants a successful test call for each permission in the last 30
 ## 8. Go live
 
 1. After approval: switch the app from **Development** to **Live** (toggle at the top of the dashboard, or **Publish**).
-2. Comment `PLAN` from any non-tester account to confirm.
+2. Comment `GOAL` from any non-tester account to confirm.
 3. Turn off ManyChat's comment automation for these posts, or people get two DMs.
 
 ---

@@ -28,32 +28,32 @@ assert.equal(await (await GET(new Request('https://x/api/webhook?hub.mode=subscr
 assert.equal((await GET(new Request('https://x/api/webhook?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=42'))).status, 403);
 
 // Keyword matching
-for (const t of ['PLAN', 'plan', 'Plan!', 'I want the plan please', '🔥PLAN🔥']) assert.ok(findKeyword(t), t);
+for (const t of ['GOAL', 'goal', 'Goal!', 'I want the goal map please', '🔥GOAL🔥']) assert.ok(findKeyword(t), t);
 assert.equal(findKeyword('planner please').keyword, 'PLANNER');
-for (const t of ['planning', 'explain', 'nice post']) assert.ok(!findKeyword(t), t);
+for (const t of ['plan', 'goals', 'planning', 'explain', 'nice post']) assert.ok(!findKeyword(t), t);
 
 // Bad signature rejected, nothing sent
-assert.equal((await post(comment('c0', 'PLAN'), 'sha256=nope')).status, 401);
+assert.equal((await post(comment('c0', 'GOAL'), 'sha256=nope')).status, 401);
 assert.equal(calls.length, 0);
 
 // Keyword comment -> DM + public reply
-assert.equal((await post(comment('c1', 'plan pls'))).status, 200);
+assert.equal((await post(comment('c1', 'goal pls'))).status, 200);
 assert.equal(calls[0].url, `https://graph.facebook.com/v24.0/${ME}/messages`);
 assert.deepEqual(calls[0].body.recipient, { comment_id: 'c1' });
 assert.match(calls[1].url, /\/c1\/replies$/);
 
 // Same comment again (Meta retry) -> nothing new
-await post(comment('c1', 'plan pls'));
+await post(comment('c1', 'goal pls'));
 assert.equal(calls.length, 2);
 
 // My own comment and non-keyword comments -> ignored
-await post(comment('c2', 'PLAN', ME));
+await post(comment('c2', 'GOAL', ME));
 await post(comment('c3', 'love this'));
 assert.equal(calls.length, 2);
 
 // Instagram-login token -> graph.instagram.com
 process.env.IG_ACCESS_TOKEN = 'IGAAtest';
-await post(comment('c4', 'PLAN'));
+await post(comment('c4', 'GOAL'));
 assert.equal(calls[2].url, `https://graph.instagram.com/v24.0/${ME}/messages`);
 
 console.log('All tests passed');
