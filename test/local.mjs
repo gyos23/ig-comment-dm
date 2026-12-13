@@ -29,7 +29,8 @@ assert.equal((await GET(new Request('https://x/api/webhook?hub.mode=subscribe&hu
 
 // Keyword matching
 for (const t of ['PLAN', 'plan', 'Plan!', 'I want the plan please', '🔥PLAN🔥']) assert.ok(findKeyword(t), t);
-for (const t of ['planner', 'explain', 'nice post']) assert.ok(!findKeyword(t), t);
+assert.equal(findKeyword('planner please').keyword, 'PLANNER');
+for (const t of ['planning', 'explain', 'nice post']) assert.ok(!findKeyword(t), t);
 
 // Bad signature rejected, nothing sent
 assert.equal((await post(comment('c0', 'PLAN'), 'sha256=nope')).status, 401);
