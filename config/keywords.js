@@ -9,8 +9,8 @@ export const KEYWORDS = [
     publicReply: ['Sent you a DM 📩', 'Check your DMs!', 'Just sent it, check your inbox 👀'],
   },
   {
-    keyword: 'GUIDE',
-    dm: "Here's The Best Planner Ever 👇\nhttps://www.dorianliriano.com/product-page/the-best-planner-ever?utm_source=instagram&utm_medium=social&utm_campaign=ig_comment_dm&utm_content=guide",
+    keyword: 'PLANNER',
+    dm: "Here's The Best Planner Ever 👇\nhttps://www.dorianliriano.com/product-page/the-best-planner-ever?utm_source=instagram&utm_medium=social&utm_campaign=ig_comment_dm&utm_content=planner",
     publicReply: ['Sent you a DM 📩', 'Check your DMs!', 'Just sent it, check your inbox 👀'],
   },
 ];
