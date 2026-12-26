@@ -25,8 +25,9 @@ Official Instagram API only (webhooks + Private Replies). No scraping, no databa
 
 - Case-insensitive, whole-word match: `goal`, `GOAL!`, `the goal pls` match. `goals` does not.
 - One DM per comment (Instagram itself also only allows one private reply per comment, within 7 days of it).
+- If a DM fails, the bot answers Meta with a 500 so Meta sends the comment again, for up to 36 hours. A fixed token or a passed rate limit then delivers the DM. Already replied, older than 7 days and not eligible are final: no retry.
 - Your own comments are ignored, so the bot never replies to itself.
-- Every trigger is logged as one JSON line: commenter, keyword, time, `dm: success|fail`, error if any.
+- Every trigger is logged as one JSON line: commenter, keyword, time, `dm: success|fail`, and on failure the error, its Meta codes and `retry: true|false`.
 - Bad webhook signature → 401, nothing sent.
 
 ## Add or change a keyword
@@ -170,4 +171,4 @@ Note: App Review wants a successful test call for each permission in the last 30
 npm test
 ```
 
-Fakes Instagram and checks: webhook verification, signature check, keyword matching, one DM per comment, own comments ignored.
+Fakes Instagram and checks: webhook verification, signature check, keyword matching, one DM per comment, own comments ignored, failed DMs retried, final failures not.

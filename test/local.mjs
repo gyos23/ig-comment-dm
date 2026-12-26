@@ -7,10 +7,15 @@ process.env.IG_ACCESS_TOKEN = 'test-token';
 process.env.IG_VERIFY_TOKEN = 'verify-me';
 
 const calls = [];
+const queue = []; // next fake API results, in order; empty = success
 globalThis.fetch = async (url, opts) => {
+  assert.ok(opts.signal instanceof AbortSignal, 'every API call needs a timeout');
   calls.push({ url, body: JSON.parse(opts.body) });
-  return new Response(JSON.stringify({ id: 'ok' }), { status: 200 });
+  const next = await queue.shift();
+  if (next instanceof Error) throw next;
+  return new Response(JSON.stringify(next?.body ?? { id: 'ok' }), { status: next?.status ?? 200 });
 };
+const apiError = (status, error) => ({ status, body: { error: { message: 'nope', ...error } } });
 
 const { GET, POST, findKeyword } = await import('../api/webhook.js');
 const ME = '17841400000000000';
@@ -55,5 +60,64 @@ assert.equal(calls.length, 2);
 process.env.IG_ACCESS_TOKEN = 'IGAAtest';
 await post(comment('c4', 'GOAL'));
 assert.equal(calls[2].url, `https://graph.instagram.com/v24.0/${ME}/messages`);
+
+// Retryable DM failure -> 500 so Meta redelivers, and the redelivery sends the DM
+const retryable = {
+  'http 503': { status: 503, body: {} },
+  'network error': new TypeError('fetch failed'),
+  timeout: new DOMException('timed out', 'TimeoutError'),
+  'rate limit': apiError(400, { code: 4 }),
+  'bad token': apiError(401, { code: 190 }),
+  'unlisted subcode': apiError(400, { code: 100, error_subcode: 1 }),
+  '200 with error body': apiError(200, {}),
+};
+for (const [name, failure] of Object.entries(retryable)) {
+  const before = calls.length;
+  queue.push(failure);
+  assert.equal((await post(comment(name, 'GOAL'))).status, 500, name);
+  assert.equal((await post(comment(name, 'GOAL'))).status, 200, name);
+  assert.equal(calls.length - before, 3, name); // failed DM, good DM, public reply
+}
+
+// Missing token -> 500, not a silent loss
+delete process.env.IG_ACCESS_TOKEN;
+assert.equal((await post(comment('c5', 'GOAL'))).status, 500);
+process.env.IG_ACCESS_TOKEN = 'test-token';
+
+// Final failure (already replied, too old, not eligible) -> 200, never tried again
+for (const error_subcode of [2534023, 2534024, 2534025]) {
+  const before = calls.length;
+  queue.push(apiError(400, { code: 100, error_subcode }));
+  assert.equal((await post(comment(`final-${error_subcode}`, 'GOAL'))).status, 200);
+  assert.equal((await post(comment(`final-${error_subcode}`, 'GOAL'))).status, 200);
+  assert.equal(calls.length - before, 1);
+}
+
+// Redelivery while the first send is still running -> one attempt, both see the failure
+{
+  const before = calls.length;
+  let finish;
+  queue.push(new Promise((resolve) => { finish = resolve; }));
+  const both = [post(comment('c6', 'GOAL')), post(comment('c6', 'GOAL'))];
+  setTimeout(() => finish({ status: 503, body: {} }), 20);
+  assert.deepEqual((await Promise.all(both)).map((r) => r.status), [500, 500]);
+  assert.equal(calls.length - before, 1);
+}
+
+// One of two comments fails -> 500, and only that one is sent again
+{
+  const pair = JSON.parse(comment('c7', 'GOAL'));
+  pair.entry.push(...JSON.parse(comment('c8', 'GOAL')).entry);
+  const before = calls.length;
+  queue.push({ status: 503, body: {} });
+  assert.equal((await post(JSON.stringify(pair))).status, 500);
+  assert.equal((await post(JSON.stringify(pair))).status, 200);
+  const dms = calls.slice(before).filter((c) => c.body.recipient).map((c) => c.body.recipient.comment_id);
+  assert.deepEqual(dms, ['c7', 'c8', 'c7']);
+}
+
+// Failed public reply -> still 200, the DM is not sent twice
+queue.push({ status: 200 }, { status: 503, body: {} });
+assert.equal((await post(comment('c9', 'GOAL'))).status, 200);
 
 console.log('All tests passed');
